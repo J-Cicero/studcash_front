@@ -36,6 +36,9 @@ export class LoginComponent {
   }
 
   onSubmit(): void {
+    const rawEmail = (this.loginForm.get('email')?.value || '').trim();
+    this.loginForm.get('email')?.setValue(rawEmail);
+
     if (this.loginForm.invalid) {
       this.loginForm.markAllAsTouched();
       return;
@@ -55,13 +58,15 @@ export class LoginComponent {
         } else if (this.authService.hasRole('UNIVERSITY_ADMIN')) {
           this.router.navigate(['/admin-university/dashboard']);
         } else {
-          // Default fallback if role doesn't have a dashboard yet
-          this.router.navigate(['/']);
+          this.authService.logout();
+          this.errorMessage = "Ce compte n'a pas accès au portail web. Utilisez l'application mobile correspondante.";
         }
       },
       error: (err) => {
         this.isLoading = false;
-        this.errorMessage = 'Email ou mot de passe incorrect.';
+        this.errorMessage = (err?.status === 0 || err?.status === 502 || err?.status === 503 || err?.status === 504)
+          ? 'Serveur temporairement indisponible. Vérifiez votre connexion et réessayez.'
+          : 'Email ou mot de passe incorrect.';
         console.error('Login error', err);
       }
     });

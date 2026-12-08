@@ -234,10 +234,98 @@
     </div>
   </aside>
 
+  <!-- Mobile Slide-Over Drawer -->
+  <div *ngIf="mobileMenuOpen" class="md:hidden fixed inset-0 z-50 flex">
+    <div class="fixed inset-0 bg-slate-900/40 backdrop-blur-sm" (click)="closeMobileMenu()"></div>
+    <div class="relative z-10 w-72 max-w-[85vw] bg-white dark:bg-slate-900 h-full flex flex-col shadow-2xl border-r border-slate-200 dark:border-slate-800">
+      <div class="px-4 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-2">
+          <span class="font-black text-xl tracking-tight text-slate-900 dark:text-white">
+            Stud<span class="text-blue-600 dark:text-blue-400">Cash</span>
+          </span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">Admin GNS</span>
+        </div>
+        <button type="button" (click)="closeMobileMenu()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div *ngIf="allYears.length > 0" class="px-4 pt-3">
+        <div class="flex items-center justify-between bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl px-3 py-2">
+          <svg class="w-4 h-4 text-blue-600 mr-2 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/>
+          </svg>
+          <select [(ngModel)]="selectedYearTrackingId" (ngModelChange)="onYearChange()"
+                  class="bg-transparent text-xs font-semibold text-slate-700 dark:text-slate-200 focus:outline-none flex-1 truncate">
+            <option *ngFor="let year of allYears" [value]="year.trackingId">
+              {{ year.label }} {{ year.isOpen ? '🟢' : '📁' }}
+            </option>
+          </select>
+        </div>
+      </div>
+
+      <nav class="flex-1 py-4 px-3 space-y-1 overflow-y-auto custom-scrollbar">
+        <a routerLink="/admin-gns/dashboard" (click)="closeMobileMenu()" routerLinkActive="bg-blue-50 text-blue-700 font-semibold" class="flex items-center px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">Tableau de bord</a>
+        <a routerLink="/admin-gns/inscriptions" (click)="closeMobileMenu()" routerLinkActive="bg-blue-50 text-blue-700 font-semibold" class="flex items-center px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">Inscriptions</a>
+        <a routerLink="/admin-gns/universites" (click)="closeMobileMenu()" routerLinkActive="bg-blue-50 text-blue-700 font-semibold" class="flex items-center px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">Universités</a>
+        <a routerLink="/admin-gns/versements-etudiants" (click)="closeMobileMenu()" routerLinkActive="bg-blue-50 text-blue-700 font-semibold" class="flex items-center px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">Bourses Étudiants</a>
+        <a routerLink="/admin-gns/versements-boutiques" (click)="closeMobileMenu()" routerLinkActive="bg-blue-50 text-blue-700 font-semibold" class="flex items-center px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">Versements Boutiques</a>
+        <a routerLink="/admin-gns/transactions" (click)="closeMobileMenu()" routerLinkActive="bg-blue-50 text-blue-700 font-semibold" class="flex items-center px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">Transactions</a>
+        <a routerLink="/admin-gns/revenus" (click)="closeMobileMenu()" routerLinkActive="bg-blue-50 text-blue-700 font-semibold" class="flex items-center px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">Revenus & Commissions</a>
+        <a routerLink="/admin-gns/utilisateurs" (click)="closeMobileMenu()" routerLinkActive="bg-blue-50 text-blue-700 font-semibold" class="flex items-center px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">Utilisateurs</a>
+        <a routerLink="/admin-gns/cards" (click)="closeMobileMenu()" routerLinkActive="bg-blue-50 text-blue-700 font-semibold" class="flex items-center px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">Cartes GNS</a>
+        <a routerLink="/admin-gns/scolarite" (click)="closeMobileMenu()" routerLinkActive="bg-blue-50 text-blue-700 font-semibold" class="flex items-center px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">Années Scolaires</a>
+        <a routerLink="/admin-gns/parametres" (click)="closeMobileMenu()" routerLinkActive="bg-blue-50 text-blue-700 font-semibold" class="flex items-center px-3 py-2.5 text-sm text-slate-700 dark:text-slate-200 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">Paramètres Système</a>
+      </nav>
+
+      <div class="p-4 border-t border-slate-200 dark:border-slate-800 space-y-3">
+        <a routerLink="/admin-gns/profile" (click)="closeMobileMenu()" class="flex items-center gap-3 p-2 rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800">
+          <div class="h-9 w-9 rounded-full bg-blue-600 flex items-center justify-center text-white font-bold text-sm" translate="no">
+            {{ (authService.currentUser$ | async)?.firstName?.charAt(0) || 'U' }}
+          </div>
+          <div class="min-w-0 flex-1">
+            <p class="text-sm font-bold text-slate-900 dark:text-white truncate">{{ (authService.currentUser$ | async)?.firstName }} {{ (authService.currentUser$ | async)?.lastName }}</p>
+            <p class="text-xs text-slate-500 truncate">Administrateur GNS</p>
+          </div>
+        </a>
+        <button type="button" (click)="logout()" class="w-full py-2.5 px-4 text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 border border-red-100 rounded-xl transition-colors">
+          Déconnexion
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- Main Content Wrapper -->
   <main class="flex-1 flex flex-col min-w-0 overflow-hidden relative">
+    <!-- Mobile Topbar -->
+    <header class="md:hidden sticky top-0 z-30 bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 px-4 py-3 flex items-center justify-between">
+      <div class="flex items-center gap-3">
+        <button type="button" (click)="toggleMobileMenu()" class="p-2 rounded-xl bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
+          </svg>
+        </button>
+        <div class="flex items-center gap-2">
+          <span class="font-black text-lg tracking-tight text-slate-900 dark:text-white">
+            Stud<span class="text-blue-600 dark:text-blue-400">Cash</span>
+          </span>
+          <span class="text-[10px] font-bold uppercase tracking-wider text-blue-700 bg-blue-50 px-2 py-0.5 rounded-full border border-blue-100">Admin GNS</span>
+        </div>
+      </div>
+      <button type="button" (click)="themeService.toggleTheme()" class="p-2 rounded-xl text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800" title="Changer le thème">
+        <svg *ngIf="themeService.isDarkTheme$ | async" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z" />
+        </svg>
+        <svg *ngIf="!(themeService.isDarkTheme$ | async)" class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z" />
+        </svg>
+      </button>
+    </header>
+
     <!-- Content Area -->
-    <div class="flex-1 overflow-y-auto custom-scrollbar p-6 md:p-8">
+    <div class="flex-1 overflow-y-auto custom-scrollbar p-4 sm:p-6 md:p-8">
       <router-outlet></router-outlet>
     </div>
   </main>

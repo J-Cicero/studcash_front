@@ -14,13 +14,7 @@ export class ThemeService {
 
   private initTheme() {
     const savedTheme = localStorage.getItem('theme');
-    const prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-    
-    if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-      this.setDarkTheme(true);
-    } else {
-      this.setDarkTheme(false);
-    }
+    this.setDarkTheme(savedTheme === 'dark');
   }
 
   toggleTheme() {

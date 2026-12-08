@@ -17,6 +17,15 @@ import { AcademicYearContextService, ScolariteYear } from '../../core/services/a
 export class BankLayoutComponent implements OnInit {
   allYears: ScolariteYear[] = [];
   selectedYearTrackingId: string = '';
+  mobileMenuOpen = false;
+
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen = !this.mobileMenuOpen;
+  }
+
+  closeMobileMenu(): void {
+    this.mobileMenuOpen = false;
+  }
 
   constructor(
     public authService: AuthService,

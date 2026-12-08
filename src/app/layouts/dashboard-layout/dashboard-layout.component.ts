@@ -18,6 +18,15 @@ export class DashboardLayoutComponent implements OnInit {
   activeYear: ScolariteYear | null = null;
   allYears: ScolariteYear[] = [];
   selectedYearTrackingId: string = '';
+  mobileMenuOpen = false;
+
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen = !this.mobileMenuOpen;
+  }
+
+  closeMobileMenu(): void {
+    this.mobileMenuOpen = false;
+  }
 
   constructor(
     public authService: AuthService,

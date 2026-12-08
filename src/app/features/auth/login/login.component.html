@@ -1,157 +1,71 @@
-<div class="min-h-screen bg-white grid grid-cols-1 lg:grid-cols-12">
+<div class="min-h-screen bg-white sm:bg-slate-50 flex items-center justify-center p-4 sm:p-6">
+  <div class="w-full max-w-md bg-white sm:rounded-2xl sm:border sm:border-slate-200 sm:shadow-sm p-6 sm:p-8">
 
-  <!-- Left / Main White Panel -->
-  <div class="lg:col-span-7 bg-white flex flex-col justify-center px-6 sm:px-10 py-12">
-    <div class="w-full max-w-md mx-auto">
-
-      <!-- Brand Header -->
-      <div class="flex items-center justify-between mb-10">
-        <div class="flex items-center gap-3">
-          <div class="w-12 h-12 p-2 rounded-2xl bg-slate-50 border border-slate-200 shadow-sm flex items-center justify-center">
-            <img src="assets/logos/logo-studcash-1.png" alt="studCASH Logo" class="w-full h-full object-contain">
-          </div>
-          <div>
-            <span class="text-xl font-black text-slate-900 tracking-tight block leading-none">
-              stud<span class="text-blue-600">CASH</span>
-            </span>
-            <span class="text-xs font-medium text-slate-500">Écosystème Financier Universitaire</span>
-          </div>
-        </div>
-        <span class="hidden sm:inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-          Portail Web
-        </span>
+    <!-- Brand & Title -->
+    <div class="flex items-center gap-3 mb-6">
+      <div class="w-11 h-11 p-2 rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center shrink-0">
+        <img src="assets/logos/logo-studcash-1.png" alt="studCASH Logo" class="w-full h-full object-contain">
       </div>
-
-      <!-- Heading -->
-      <div class="mb-8">
-        <span class="inline-flex sm:hidden mb-3 px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100">
-          Portail Administration & Partenaires
-        </span>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Connexion à votre espace</h1>
-        <p class="text-sm text-slate-500 mt-2">Accédez à votre tableau de bord d'administration, banque ou université.</p>
-      </div>
-
-      <!-- Form -->
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-5">
-
-        <div *ngIf="errorMessage" class="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium flex items-start gap-2.5">
-          <svg class="w-5 h-5 text-red-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
-          </svg>
-          <span>{{ errorMessage }}</span>
-        </div>
-
-        <div>
-          <label class="block text-xs font-semibold text-slate-700 mb-1.5">Adresse e-mail</label>
-          <input type="email" formControlName="email" placeholder="admin@studcash.tg"
-                 class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all font-medium">
-          <p *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.invalid" class="mt-1.5 text-xs font-medium text-red-600">
-            Veuillez saisir une adresse e-mail valide.
-          </p>
-        </div>
-
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label class="text-xs font-semibold text-slate-700">Mot de passe</label>
-            <a href="#" class="text-xs font-semibold text-blue-600 hover:underline">Mot de passe oublié ?</a>
-          </div>
-          <div class="relative">
-            <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="••••••••"
-                   class="w-full pl-4 pr-12 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all font-medium">
-            <button type="button" (click)="togglePasswordVisibility()"
-                    class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-700 transition-colors">
-              <svg *ngIf="!showPassword" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
-              </svg>
-              <svg *ngIf="showPassword" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.978 9.978 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.29 3.29m0 0a9.978 9.978 0 013.27-1.564m5.858.908A9.978 9.978 0 0118.437 6.97M21 21l-3.29-3.29" />
-              </svg>
-            </button>
-          </div>
-          <p *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid" class="mt-1.5 text-xs font-medium text-red-600">
-            Le mot de passe doit contenir au moins 6 caractères.
-          </p>
-        </div>
-
-        <div class="pt-2">
-          <button type="submit" [disabled]="isLoading"
-                  class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/20 transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
-            <div *ngIf="isLoading" class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
-            <span *ngIf="!isLoading">Se connecter</span>
-            <span *ngIf="isLoading">Connexion...</span>
-          </button>
-        </div>
-
-      </form>
-
-      <div class="mt-10 pt-6 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
-        <span>GNS / StudCash</span>
-        <span>Accès sécurisé JWT</span>
-      </div>
-
-    </div>
-  </div>
-
-  <!-- Right Airy Light Brand Panel (Desktop) -->
-  <div class="hidden lg:flex lg:col-span-5 bg-slate-50 border-l border-slate-200/80 relative overflow-hidden flex-col justify-between p-10">
-    <div class="absolute -top-24 -right-24 w-72 h-72 bg-blue-100/70 rounded-full blur-3xl pointer-events-none"></div>
-    <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-100/60 rounded-full blur-3xl pointer-events-none"></div>
-
-    <div class="relative z-10">
-      <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white text-blue-700 border border-blue-100 shadow-sm">
-        Plateforme Unifiée
+      <span class="text-xl font-black text-slate-900 tracking-tight">
+        stud<span class="text-blue-600">CASH</span>
       </span>
     </div>
 
-    <div class="relative z-10 bg-white rounded-3xl p-8 border border-slate-200/80 shadow-xl shadow-slate-200/50 space-y-6">
+    <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight mb-6">Connexion</h1>
+
+    <!-- Form -->
+    <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-5">
+
+      <div *ngIf="errorMessage" class="p-3.5 bg-red-50 border border-red-200 rounded-xl text-red-700 text-sm font-medium flex items-start gap-2.5">
+        <svg class="w-5 h-5 text-red-500 mt-0.5 shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>{{ errorMessage }}</span>
+      </div>
+
       <div>
-        <h2 class="text-xl font-extrabold text-slate-900 tracking-tight">Pilotage financier universitaire</h2>
-        <p class="text-sm text-slate-500 mt-1.5">Supervisez les bourses étudiantes, validations KYC et règlements marchands depuis une interface claire.</p>
+        <label class="block text-xs font-semibold text-slate-700 mb-1.5">Adresse e-mail</label>
+        <input type="email" formControlName="email" placeholder="exemple@email.com"
+               class="w-full px-4 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all font-medium">
+        <p *ngIf="loginForm.get('email')?.touched && loginForm.get('email')?.invalid" class="mt-1.5 text-xs font-medium text-red-600">
+          Veuillez saisir une adresse e-mail valide.
+        </p>
       </div>
 
-      <div class="space-y-4">
-        <div class="flex items-start gap-3">
-          <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z" />
-            </svg>
-          </div>
-          <div>
-            <p class="text-sm font-bold text-slate-900">Circuit fermé universitaire</p>
-            <p class="text-xs text-slate-500 mt-0.5">Transactions traçables entre étudiants et boutiques agréées.</p>
-          </div>
+      <div>
+        <div class="flex items-center justify-between mb-1.5">
+          <label class="text-xs font-semibold text-slate-700">Mot de passe</label>
+          <a href="#" class="text-xs font-semibold text-blue-600 hover:underline">Mot de passe oublié ?</a>
         </div>
-
-        <div class="flex items-start gap-3">
-          <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4" />
+        <div class="relative">
+          <input [type]="showPassword ? 'text' : 'password'" formControlName="password" placeholder="••••••••"
+                 class="w-full pl-4 pr-12 py-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-900 placeholder-slate-400 focus:outline-none focus:bg-white focus:border-blue-600 focus:ring-4 focus:ring-blue-600/10 transition-all font-medium">
+          <button type="button" (click)="togglePasswordVisibility()"
+                  class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-400 hover:text-slate-700 transition-colors">
+            <svg *ngIf="!showPassword" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
             </svg>
-          </div>
-          <div>
-            <p class="text-sm font-bold text-slate-900">Gestion des bourses & KYC</p>
-            <p class="text-xs text-slate-500 mt-0.5">Validation des dossiers, mandats bancaires et cartes étudiantes.</p>
-          </div>
-        </div>
-
-        <div class="flex items-start gap-3">
-          <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
-            <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+            <svg *ngIf="showPassword" class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.542-7a9.978 9.978 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.29 3.29m0 0a9.978 9.978 0 013.27-1.564m5.858.908A9.978 9.978 0 0118.437 6.97M21 21l-3.29-3.29" />
             </svg>
-          </div>
-          <div>
-            <p class="text-sm font-bold text-slate-900">Suivi & liquidations en temps réel</p>
-            <p class="text-xs text-slate-500 mt-0.5">Contrôle des flux et reversements vers les banques partenaires.</p>
-          </div>
+          </button>
         </div>
+        <p *ngIf="loginForm.get('password')?.touched && loginForm.get('password')?.invalid" class="mt-1.5 text-xs font-medium text-red-600">
+          Le mot de passe doit contenir au moins 6 caractères.
+        </p>
       </div>
-    </div>
 
-    <div class="relative z-10 text-xs text-slate-400">
-      © 2026 StudCash — Portail Administration, Banques & Universités
-    </div>
+      <div class="pt-1">
+        <button type="submit" [disabled]="isLoading"
+                class="w-full py-3.5 bg-blue-600 hover:bg-blue-700 text-white font-bold rounded-xl shadow-lg shadow-blue-600/20 transition-all active:scale-[0.99] disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2">
+          <div *ngIf="isLoading" class="w-5 h-5 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+          <span *ngIf="!isLoading">Se connecter</span>
+          <span *ngIf="isLoading">Connexion...</span>
+        </button>
+      </div>
+
+    </form>
+
   </div>
-
 </div>
