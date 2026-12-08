@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 export interface MerchantLiquidationItem {
   trackingId: string;
@@ -16,6 +17,8 @@ export interface MerchantLiquidationItem {
   createdAt: string;
   validatedAt: string | null;
   status: 'EN_ATTENTE' | 'PAYE' | string;
+  bankTrackingId?: string;
+  bankName?: string;
 }
 
 @Component({
@@ -44,6 +47,7 @@ export class MerchantLiquidationsBankComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private confirmService: ConfirmDialogService,
+    private authService: AuthService,
     private route: ActivatedRoute
   ) {}
 
@@ -58,7 +62,11 @@ export class MerchantLiquidationsBankComponent implements OnInit {
 
   loadLiquidations(): void {
     this.isLoading = true;
-    this.http.get<MerchantLiquidationItem[]>(`${environment.apiUrl}/liquidations/all`).subscribe({
+    const operatorId = this.authService.getCurrentUserId();
+    const url = operatorId
+      ? `${environment.apiUrl}/liquidations/all?bankOperatorTrackingId=${encodeURIComponent(operatorId)}`
+      : `${environment.apiUrl}/liquidations/all`;
+    this.http.get<MerchantLiquidationItem[]>(url).subscribe({
       next: (data) => {
         this.liquidations = data || [];
         this.isLoading = false;
