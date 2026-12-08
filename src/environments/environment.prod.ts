@@ -1,4 +1,4 @@
 export const environment = {
   production: true,
-  apiUrl: 'https://gns-production.up.railway.app/api'
+  apiUrl: 'https://gns-api.161-97-110-189.sslip.io/api'
 };
