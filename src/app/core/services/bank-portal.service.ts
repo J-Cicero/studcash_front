@@ -19,6 +19,13 @@ export interface StudentLiquidationInfo {
   walletTrackingId?: string;
   walletStatus?: string;
   numeroCompte: string;
+  email?: string;
+  phoneNumber?: string;
+  universiteNom?: string;
+  kycStatus?: string;
+  statutInscription?: string;
+  budgetAlloue?: number;
+  nombreTransactions?: number;
 }
 
 export interface UniversityReversementInfo {
@@ -70,6 +77,10 @@ export interface BankFinancialSummary {
   totalCommissionsAchats: number;
   totalNetCommercants: number;
   totalCommissionsBanque?: number;
+  totalSubventionsVersees?: number;
+  nombreTransactions?: number;
+  nombreEtudiants?: number;
+  nombreMarchands?: number;
   monthlyProfits?: number[];
 }
 
@@ -86,6 +97,27 @@ export interface StudentDepense {
   date: string;
   montant: number;
   boutiqueNom: string;
+  montantAchat?: number;
+  fraisService?: number;
+  commissionBanque?: number;
+  commissionGns?: number;
+  montantDebite?: number;
+  statut?: string;
+}
+
+export interface BankTransactionItem {
+  trackingId: string;
+  senderName: string;
+  studentMatricule?: string;
+  receiverName: string;
+  amount: number;
+  amountDebited: number;
+  amountCredited: number;
+  totalCommission: number;
+  gnsCommission: number;
+  bankCommission: number;
+  status: string;
+  createdAt: string;
 }
 
 @Injectable({
@@ -126,9 +158,20 @@ export class BankPortalService {
     return this.http.get<BanqueInfo>(`${this.apiUrl}/info`, { params });
   }
 
-  getFinancialSummary(bankOperatorTrackingId: string): Observable<BankFinancialSummary> {
-    const params = new HttpParams().set('bankOperatorTrackingId', bankOperatorTrackingId);
+  getFinancialSummary(bankOperatorTrackingId: string, scolariteYearTrackingId?: string): Observable<BankFinancialSummary> {
+    let params = new HttpParams().set('bankOperatorTrackingId', bankOperatorTrackingId);
+    if (scolariteYearTrackingId) {
+      params = params.set('scolariteYearTrackingId', scolariteYearTrackingId);
+    }
     return this.http.get<BankFinancialSummary>(`${this.apiUrl}/summary`, { params });
+  }
+
+  getTransactions(bankOperatorTrackingId: string, scolariteYearTrackingId?: string): Observable<BankTransactionItem[]> {
+    let params = new HttpParams().set('bankOperatorTrackingId', bankOperatorTrackingId);
+    if (scolariteYearTrackingId) {
+      params = params.set('scolariteYearTrackingId', scolariteYearTrackingId);
+    }
+    return this.http.get<BankTransactionItem[]>(`${this.apiUrl}/transactions`, { params });
   }
 
   getBoutiques(bankOperatorTrackingId: string): Observable<BoutiqueLiquidationInfo[]> {

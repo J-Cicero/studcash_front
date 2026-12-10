@@ -68,8 +68,8 @@ export class StudentAuditComponent implements OnInit {
     
     this.bankPortalService.getStudentDepenses(student.studentTrackingId).subscribe({
       next: (data) => {
-        this.depenses = data;
-        this.totalDepenses = this.depenses.reduce((acc, curr) => acc + curr.montant, 0);
+        this.depenses = data || [];
+        this.totalDepenses = this.depenses.reduce((acc, curr) => acc + (curr.montantDebite ?? curr.montant ?? 0), 0);
         this.isLoadingDepenses = false;
       },
       error: (err) => {

@@ -5,7 +5,7 @@ import { ActivatedRoute } from '@angular/router';
 import { forkJoin, of } from 'rxjs';
 import { catchError } from 'rxjs/operators';
 import { AuthService } from '../../../core/services/auth.service';
-import { BankPortalService, MerchantKycInfo } from '../../../core/services/bank-portal.service';
+import { BankPortalService, MerchantKycInfo, StudentDepense } from '../../../core/services/bank-portal.service';
 import { WalletService } from '../../../core/services/wallet.service';
 import { DocumentEtudiantService } from '../../../core/services/document-etudiant.service';
 import { DocumentMerchantService } from '../../../core/services/document-merchant.service';
@@ -24,15 +24,19 @@ interface WalletAlert {
   scholarshipAmount?: number;
   spentAmount?: number;
   balance: number;
-  status: 'ACTIF' | 'GELE' | 'BLOQUE' | 'EN_ATTENTE';
+  status: 'ACTIF' | 'INACTIF' | 'GELE' | 'BLOQUE' | 'EN_ATTENTE';
   suspiciousActivity: boolean;
   lastTransactionDate: Date;
   numeroCompte?: string;
   ownerName?: string;
-  // Merchant-specific
   email?: string;
   phoneNumber?: string;
   kycStatus?: string;
+  universiteNom?: string;
+  statutInscription?: string;
+  budgetAlloue?: number;
+  nombreTransactions?: number;
+  virementEffectue?: boolean;
   nomsBoutiques?: string[];
   nombreBoutiques?: number;
 }
@@ -60,11 +64,26 @@ export class SurveillanceComponent implements OnInit {
   searchTerm = '';
 
   selectedWallet: WalletAlert | null = null;
+  modalTab: 'KYC' | 'DEPENSES' = 'KYC';
   entityDocuments: any[] = [];
   isLoadingDocs = false;
+  studentDepenses: StudentDepense[] = [];
+  isLoadingDepenses = false;
   hasMandatoryDocs = false;
   selectedDocumentForPreview: any = null;
   sanitizedPdfUrl: SafeResourceUrl | null = null;
+
+  get studentDepensesTotal(): number {
+    return this.studentDepenses.reduce((sum, d) => sum + (d.montantDebite ?? d.montant ?? 0), 0);
+  }
+
+  get studentFeesTotal(): number {
+    return this.studentDepenses.reduce((sum, d) => sum + (d.fraisService || 0), 0);
+  }
+
+  get studentBankInterestTotal(): number {
+    return this.studentDepenses.reduce((sum, d) => sum + (d.commissionBanque || 0), 0);
+  }
 
   // Check if all docs are validated (for wallet activation)
   get allDocsValidated(): boolean {
@@ -142,7 +161,7 @@ export class SurveillanceComponent implements OnInit {
     }).subscribe({
       next: (res) => {
         const studentWallets: WalletAlert[] = res.students.map(s => {
-          const status = (s.walletStatus as 'ACTIF' | 'GELE' | 'BLOQUE') || 'ACTIF';
+          const status = (s.walletStatus as 'ACTIF' | 'INACTIF' | 'GELE' | 'BLOQUE') || 'INACTIF';
           return {
             id: s.studentTrackingId,
             walletId: s.walletTrackingId,
@@ -156,7 +175,15 @@ export class SurveillanceComponent implements OnInit {
             status: status,
             suspiciousActivity: false,
             lastTransactionDate: new Date(),
-            numeroCompte: s.numeroCompte
+            numeroCompte: s.numeroCompte,
+            email: s.email,
+            phoneNumber: s.phoneNumber,
+            kycStatus: s.kycStatus,
+            universiteNom: s.universiteNom,
+            statutInscription: s.statutInscription,
+            budgetAlloue: s.budgetAlloue || 0,
+            nombreTransactions: s.nombreTransactions || 0,
+            virementEffectue: s.virementEffectue
           };
         });
 
@@ -238,16 +265,23 @@ export class SurveillanceComponent implements OnInit {
 
   executeMassFreeze() {
     const studentsToFreeze = this.filteredWallets.filter(w => w.status !== 'GELE' && w.walletId);
+    if (studentsToFreeze.length === 0) return;
     this.isActionLoading = true;
-    const requests = studentsToFreeze.map(w =>
-      new Promise((resolve) => {
-        setTimeout(() => { w.status = 'GELE'; resolve(true); }, 100);
-      })
-    );
-    Promise.all(requests).then(() => {
-      this.isActionLoading = false;
-      this.actionMessage = `${studentsToFreeze.length} portefeuilles ont été gelés avec succès.`;
-      this.applyFilters();
+    forkJoin(
+      studentsToFreeze.map(w =>
+        this.walletService.freezeWallet(w.walletId!, true).pipe(catchError(() => of(null)))
+      )
+    ).subscribe({
+      next: () => {
+        studentsToFreeze.forEach(w => { w.status = 'GELE'; });
+        this.isActionLoading = false;
+        this.actionMessage = `${studentsToFreeze.length} portefeuille(s) gelé(s) avec succès.`;
+        this.applyFilters();
+      },
+      error: () => {
+        this.isActionLoading = false;
+        this.actionMessage = 'Erreur lors du gel en masse.';
+      }
     });
   }
 
@@ -315,15 +349,31 @@ export class SurveillanceComponent implements OnInit {
     this.closeConfirmModal();
   }
 
-  // ---- KYC DOCUMENTS LOGIC ----
+  // ---- KYC DOCUMENTS & DEPENSES LOGIC ----
   viewDetails(wallet: WalletAlert) {
     this.openRowMenuId = null;
     this.selectedWallet = wallet;
+    this.modalTab = 'KYC';
     this.entityDocuments = [];
+    this.studentDepenses = [];
     this.isLoadingDocs = true;
+    this.isLoadingDepenses = wallet.type === 'Etudiant';
     this.hasMandatoryDocs = false;
     this.selectedDocumentForPreview = null;
     this.sanitizedPdfUrl = null;
+
+    if (wallet.type === 'Etudiant') {
+      this.bankPortalService.getStudentDepenses(wallet.id).subscribe({
+        next: (deps) => {
+          this.studentDepenses = deps || [];
+          this.isLoadingDepenses = false;
+        },
+        error: () => {
+          this.studentDepenses = [];
+          this.isLoadingDepenses = false;
+        }
+      });
+    }
 
     const specificDocs$ = wallet.type === 'Etudiant'
       ? this.documentEtudiantService.findByStudentId(wallet.id).pipe(catchError(() => of([])))

@@ -11,7 +11,7 @@
         </span>
       </div>
       <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">
-        Vue globale de l'activité du réseau {{ banqueInfo?.nom || 'bancaire' }}
+        Vue financière, subventions et intérêts du réseau {{ banqueInfo?.nom || 'bancaire' }}
       </p>
     </div>
 
@@ -41,10 +41,44 @@
     <p class="text-xs text-slate-400 dark:text-slate-500 mt-1">Vérifiez que votre compte bancaire est correctement associé à l'opérateur.</p>
   </div>
 
-  <!-- Stats Grid (Sober Fintech Bleu Nuit) -->
-  <div *ngIf="!isLoading && financialSummary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+  <!-- Stats Grid (5 KPIs: Subventions, Flux Débité, Net Marchands, Intérêts Banque, Commissions GNS) -->
+  <div *ngIf="!isLoading && financialSummary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
 
-    <!-- 1. Net à Liquider Marchands -->
+    <!-- 1. Subventions / Bourses Versées -->
+    <div class="bg-white dark:bg-slate-900/80 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm relative overflow-hidden transition-all hover:border-slate-300 dark:hover:border-slate-700">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Subventions Versées</span>
+        <div class="w-9 h-9 rounded-xl bg-sky-50 dark:bg-sky-950/50 border border-sky-100 dark:border-sky-900/50 flex items-center justify-center text-sky-600 dark:text-sky-400">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5zm0 0l6.16-3.422a12.083 12.083 0 01.665 6.479A11.952 11.952 0 0012 20.055a11.952 11.952 0 00-6.824-2.998 12.078 12.078 0 01.665-6.479L12 14z" />
+          </svg>
+        </div>
+      </div>
+      <p class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+        {{ formatAmount(financialSummary.totalSubventionsVersees) }}
+        <span class="text-xs font-bold text-slate-400 ml-1">FCFA</span>
+      </p>
+      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{{ financialSummary.nombreEtudiants || 0 }} étudiant(s) rattaché(s)</p>
+    </div>
+
+    <!-- 2. Flux Débité Étudiants -->
+    <div class="bg-white dark:bg-slate-900/80 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm relative overflow-hidden transition-all hover:border-slate-300 dark:hover:border-slate-700">
+      <div class="flex items-center justify-between mb-3">
+        <span class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Flux Débité Étudiants</span>
+        <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-100 dark:border-emerald-900/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
+          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
+          </svg>
+        </div>
+      </div>
+      <p class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+        {{ formatAmount(financialSummary.totalDepensesAchats) }}
+        <span class="text-xs font-bold text-slate-400 ml-1">FCFA</span>
+      </p>
+      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Achats + 1% ({{ financialSummary.nombreTransactions || 0 }} op.)</p>
+    </div>
+
+    <!-- 3. Net à Liquider Marchands -->
     <div class="bg-white dark:bg-slate-900/80 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm relative overflow-hidden transition-all hover:border-slate-300 dark:hover:border-slate-700">
       <div class="flex items-center justify-between mb-3">
         <span class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Net Marchands à Liquider</span>
@@ -58,27 +92,27 @@
         {{ formatAmount(financialSummary.totalNetCommercants) }}
         <span class="text-xs font-bold text-slate-400 ml-1">FCFA</span>
       </p>
-      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Fonds en attente de virement</p>
+      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">{{ financialSummary.nombreMarchands || 0 }} marchand(s) partenaire(s)</p>
     </div>
 
-    <!-- 2. Commissions Banque -->
+    <!-- 4. Intérêts / Commissions Banque -->
     <div class="bg-white dark:bg-slate-900/80 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm relative overflow-hidden transition-all hover:border-slate-300 dark:hover:border-slate-700">
       <div class="flex items-center justify-between mb-3">
-        <span class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Commissions Banque</span>
+        <span class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Intérêts Banque</span>
         <div class="w-9 h-9 rounded-xl bg-indigo-50 dark:bg-indigo-950/50 border border-indigo-100 dark:border-indigo-900/50 flex items-center justify-center text-indigo-600 dark:text-indigo-400">
           <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
           </svg>
         </div>
       </div>
-      <p class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
+      <p class="text-2xl font-black text-indigo-600 dark:text-indigo-400 tracking-tight">
         {{ formatAmount(financialSummary.totalCommissionsBanque) }}
         <span class="text-xs font-bold text-slate-400 ml-1">FCFA</span>
       </p>
-      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Revenu net perçu par la banque</p>
+      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Part banque (40% des frais 1%)</p>
     </div>
 
-    <!-- 3. Commissions GNS -->
+    <!-- 5. Commissions GNS -->
     <div class="bg-white dark:bg-slate-900/80 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm relative overflow-hidden transition-all hover:border-slate-300 dark:hover:border-slate-700">
       <div class="flex items-center justify-between mb-3">
         <span class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Commissions GNS</span>
@@ -92,24 +126,7 @@
         {{ formatAmount(financialSummary.totalCommissionsAchats) }}
         <span class="text-xs font-bold text-slate-400 ml-1">FCFA</span>
       </p>
-      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Part centralisée GNS</p>
-    </div>
-
-    <!-- 4. Volume Global Achats -->
-    <div class="bg-white dark:bg-slate-900/80 rounded-2xl p-5 border border-slate-200/80 dark:border-slate-800 shadow-sm relative overflow-hidden transition-all hover:border-slate-300 dark:hover:border-slate-700">
-      <div class="flex items-center justify-between mb-3">
-        <span class="text-[11px] uppercase font-bold tracking-wider text-slate-500 dark:text-slate-400">Volume Total Achats</span>
-        <div class="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-100 dark:border-emerald-900/50 flex items-center justify-center text-emerald-600 dark:text-emerald-400">
-          <svg class="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
-          </svg>
-        </div>
-      </div>
-      <p class="text-2xl font-black text-slate-900 dark:text-white tracking-tight">
-        {{ formatAmount(financialSummary.totalDepensesAchats) }}
-        <span class="text-xs font-bold text-slate-400 ml-1">FCFA</span>
-      </p>
-      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Flux débité aux étudiants (frais 1% inclus)</p>
+      <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-1">Part plateforme (60% des frais 1%)</p>
     </div>
   </div>
 
@@ -117,13 +134,102 @@
   <div *ngIf="!isLoading && financialSummary" class="bg-white dark:bg-slate-900/80 rounded-2xl p-5 sm:p-6 border border-slate-200/80 dark:border-slate-800 shadow-sm">
     <div class="flex justify-between items-center mb-6">
       <div>
-        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Évolution des Profits Bancaires</h3>
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white">Évolution des Intérêts Bancaires</h3>
         <p class="text-xs text-slate-400 mt-0.5">Historique mensuel des commissions créditées à la banque</p>
       </div>
       <span class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">Exercice en cours</span>
     </div>
-    <div class="h-[320px] sm:h-[350px] w-full relative">
+    <div class="h-[280px] sm:h-[320px] w-full relative">
       <canvas #profitChart></canvas>
+    </div>
+  </div>
+
+  <!-- Transactions & Intérêts de la Banque -->
+  <div *ngIf="!isLoading && financialSummary" class="bg-white dark:bg-slate-900/80 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-sm overflow-hidden">
+    <div class="p-5 border-b border-slate-200/80 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h3 class="text-base font-extrabold text-slate-900 dark:text-white">
+          Transactions &amp; Intérêts de la Banque ({{ filteredTransactions.length }})
+        </h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Détail des paiements étudiants, prélèvement de 1% et partage d'intérêts (Banque 40% / GNS 60%)
+        </p>
+      </div>
+
+      <div class="relative w-full sm:w-72">
+        <svg class="w-4 h-4 absolute left-3.5 top-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text"
+               [(ngModel)]="transactionSearch"
+               placeholder="Rechercher étudiant, matricule, boutique..."
+               class="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+    </div>
+
+    <div *ngIf="isLoadingTransactions" class="p-10 text-center text-slate-500 text-xs font-medium">
+      Chargement des transactions...
+    </div>
+
+    <div *ngIf="!isLoadingTransactions && filteredTransactions.length === 0" class="p-10 text-center text-slate-500 dark:text-slate-400 text-sm font-medium">
+      Aucune transaction enregistrée pour cette banque sur la période sélectionnée.
+    </div>
+
+    <div *ngIf="!isLoadingTransactions && filteredTransactions.length > 0" class="overflow-x-auto">
+      <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+        <thead class="bg-slate-50 dark:bg-slate-800/60 text-slate-500 dark:text-slate-400 uppercase font-bold">
+          <tr>
+            <th class="px-4 py-3 text-left">Réf / Date</th>
+            <th class="px-4 py-3 text-left">Étudiant</th>
+            <th class="px-4 py-3 text-left">Boutique</th>
+            <th class="px-4 py-3 text-right">Achat</th>
+            <th class="px-4 py-3 text-right">Frais (1%)</th>
+            <th class="px-4 py-3 text-right">Intérêt Banque</th>
+            <th class="px-4 py-3 text-right">Part GNS</th>
+            <th class="px-4 py-3 text-right">Total Débité</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          <tr *ngFor="let tx of filteredTransactions" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors">
+            <td class="px-4 py-3 whitespace-nowrap">
+              <div class="font-mono font-bold text-blue-600 dark:text-blue-400">{{ getShortId(tx.trackingId) }}</div>
+              <div class="text-[11px] text-slate-400">{{ tx.createdAt | date:'dd/MM/yyyy HH:mm' }}</div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap">
+              <div class="font-bold text-slate-900 dark:text-white">{{ tx.senderName || 'Étudiant' }}</div>
+              <div class="text-[11px] text-slate-400 font-mono" *ngIf="tx.studentMatricule">Mat: {{ tx.studentMatricule }}</div>
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap font-medium text-slate-700 dark:text-slate-300">
+              {{ tx.receiverName || 'Boutique' }}
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-right font-semibold text-slate-800 dark:text-slate-200">
+              {{ formatAmount(tx.amount) }} F
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-right font-semibold text-amber-600 dark:text-amber-400">
+              {{ formatAmount(tx.totalCommission) }} F
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-right font-black text-indigo-600 dark:text-indigo-400">
+              +{{ formatAmount(tx.bankCommission) }} F
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-right font-semibold text-slate-500 dark:text-slate-400">
+              {{ formatAmount(tx.gnsCommission) }} F
+            </td>
+            <td class="px-4 py-3 whitespace-nowrap text-right font-black text-slate-900 dark:text-white">
+              {{ formatAmount(tx.amountDebited || tx.amount) }} F
+            </td>
+          </tr>
+        </tbody>
+        <tfoot class="bg-slate-50 dark:bg-slate-800/80 font-extrabold text-slate-900 dark:text-white border-t-2 border-slate-200 dark:border-slate-700">
+          <tr>
+            <td colspan="3" class="px-4 py-3 text-right uppercase tracking-wider text-[11px] text-slate-500">Totaux</td>
+            <td class="px-4 py-3 text-right">{{ formatAmount(totalTxAmount) }} F</td>
+            <td class="px-4 py-3 text-right text-amber-600 dark:text-amber-400">{{ formatAmount(totalTxFees) }} F</td>
+            <td class="px-4 py-3 text-right text-indigo-600 dark:text-indigo-400">+{{ formatAmount(totalTxBankInterest) }} F</td>
+            <td class="px-4 py-3 text-right text-slate-500">{{ formatAmount(totalTxGnsShare) }} F</td>
+            <td class="px-4 py-3 text-right">{{ formatAmount(totalTxDebited) }} F</td>
+          </tr>
+        </tfoot>
+      </table>
     </div>
   </div>
 </div>

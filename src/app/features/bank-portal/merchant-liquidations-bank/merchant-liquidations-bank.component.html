@@ -222,7 +222,10 @@
               <th class="px-4 py-2.5 text-left uppercase">Réf</th>
               <th class="px-4 py-2.5 text-left uppercase">Client / Étudiant</th>
               <th class="px-4 py-2.5 text-left uppercase">Date</th>
-              <th class="px-4 py-2.5 text-right uppercase">Montant Crédité</th>
+              <th class="px-4 py-2.5 text-right uppercase">Achat</th>
+              <th class="px-4 py-2.5 text-right uppercase">Frais 1%</th>
+              <th class="px-4 py-2.5 text-right uppercase">Intérêt Banque</th>
+              <th class="px-4 py-2.5 text-right uppercase">Net Crédité</th>
             </tr>
           </thead>
           <tbody class="divide-y divide-slate-200 dark:divide-slate-800">
@@ -230,6 +233,9 @@
               <td class="px-4 py-2.5 font-mono text-blue-600 dark:text-blue-400 font-bold">{{ getShortId(t.trackingId) }}</td>
               <td class="px-4 py-2.5 font-medium text-slate-900 dark:text-white">{{ t.senderName || 'Étudiant' }}</td>
               <td class="px-4 py-2.5 text-slate-500">{{ t.createdAt | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td class="px-4 py-2.5 text-right font-semibold text-slate-700 dark:text-slate-300">{{ formatNumber(t.amount || 0) }} F</td>
+              <td class="px-4 py-2.5 text-right font-semibold text-amber-600">{{ formatNumber(t.totalCommission || 0) }} F</td>
+              <td class="px-4 py-2.5 text-right font-bold text-indigo-600 dark:text-indigo-400">+{{ formatNumber(t.bankCommission || 0) }} F</td>
               <td class="px-4 py-2.5 text-right font-black text-slate-900 dark:text-white">{{ formatNumber(t.amountCredited || t.amount || 0) }} FCFA</td>
             </tr>
           </tbody>

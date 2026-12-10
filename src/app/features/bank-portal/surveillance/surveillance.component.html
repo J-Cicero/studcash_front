@@ -83,6 +83,7 @@
         class="shadow-sm focus:ring-2 focus:ring-indigo-500 border-none rounded-xl py-2.5 px-3 bg-white dark:bg-slate-800 text-slate-900 dark:text-white font-semibold">
         <option value="ALL">Tous les statuts</option>
         <option value="ACTIF">Actifs</option>
+        <option value="INACTIF">Inactifs</option>
         <option value="GELE">Gelés</option>
       </select>
       
@@ -121,26 +122,37 @@
     <table class="w-full divide-y divide-slate-200/50 dark:divide-slate-700/50">
       <thead class="bg-slate-50/50 dark:bg-slate-800/30">
         <tr>
-          <th class="w-36 px-4 py-3 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Matricule</th>
+          <th class="w-32 px-4 py-3 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Matricule</th>
           <th class="px-4 py-3 text-left text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Étudiant</th>
-          <th class="w-40 px-4 py-3 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Dépenses GNS</th>
-          <th class="w-44 px-4 py-3 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Solde Virtuel</th>
+          <th class="w-36 px-4 py-3 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Subvention / Bourse</th>
+          <th class="w-40 px-4 py-3 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Dépenses (1% incl.)</th>
+          <th class="w-36 px-4 py-3 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Solde Virtuel</th>
           <th class="w-28 px-4 py-3 text-center text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Statut</th>
           <th class="w-40 px-4 py-3 text-right text-xs font-bold text-slate-500 dark:text-slate-400 uppercase tracking-widest">Actions</th>
         </tr>
       </thead>
       <tbody class="divide-y divide-slate-100 dark:divide-slate-800/50 text-sm">
         <tr *ngFor="let wallet of filteredWallets; let i = index; let isLast = last" (click)="viewDetails(wallet)" class="hover:bg-slate-50/80 dark:hover:bg-slate-800/40 transition-colors cursor-pointer">
-          <td class="px-4 py-3 whitespace-nowrap font-mono text-xs font-bold">{{ wallet.numEtudiant }}</td>
+          <td class="px-4 py-3 whitespace-nowrap font-mono text-xs font-bold">{{ wallet.numEtudiant || 'N/A' }}</td>
           <td class="px-4 py-3 whitespace-nowrap">
             <div class="font-bold text-slate-900 dark:text-white">{{ wallet.name }}</div>
-            <div class="text-[10px] text-slate-500 font-mono mt-0.5">{{ wallet.numeroCompte }}</div>
+            <div class="text-[11px] text-slate-500 truncate max-w-[220px]">{{ wallet.universiteNom || 'Université non renseignée' }}</div>
+            <div class="text-[10px] text-slate-400 font-mono mt-0.5">{{ wallet.numeroCompte }}</div>
           </td>
-          <td class="px-4 py-3 whitespace-nowrap text-right font-semibold text-amber-600 dark:text-amber-400">{{ wallet.spentAmount | number }} F</td>
-          <td class="px-4 py-3 whitespace-nowrap text-right font-extrabold text-indigo-600 dark:text-indigo-400">{{ wallet.balance | number }} F</td>
+          <td class="px-4 py-3 whitespace-nowrap text-right">
+            <div class="font-bold text-sky-700 dark:text-sky-400">{{ wallet.scholarshipAmount | number:'1.0-0' }} F</div>
+            <div *ngIf="wallet.typeBourse && wallet.typeBourse !== 'AUCUNE'" class="text-[10px] font-semibold text-slate-400">{{ wallet.typeBourse }}</div>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap text-right">
+            <div class="font-semibold text-amber-600 dark:text-amber-400">{{ wallet.spentAmount | number:'1.0-2' }} F</div>
+            <div class="text-[10px] text-slate-400">{{ wallet.nombreTransactions || 0 }} op.</div>
+          </td>
+          <td class="px-4 py-3 whitespace-nowrap text-right font-extrabold text-indigo-600 dark:text-indigo-400">{{ wallet.balance | number:'1.0-2' }} F</td>
           <td class="px-4 py-3 whitespace-nowrap text-center">
             <span *ngIf="wallet.status === 'ACTIF'" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-emerald-50 text-emerald-700">Actif</span>
+            <span *ngIf="wallet.status === 'INACTIF' || wallet.status === 'EN_ATTENTE'" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-slate-100 text-slate-600">Inactif</span>
             <span *ngIf="wallet.status === 'GELE'" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-amber-50 text-amber-700">Gelé</span>
+            <span *ngIf="wallet.status === 'BLOQUE'" class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-rose-50 text-rose-700">Bloqué</span>
           </td>
           <td class="px-4 py-3 whitespace-nowrap text-right relative" (click)="$event.stopPropagation()">
             <div class="inline-flex items-center gap-1.5 justify-end">
@@ -313,16 +325,65 @@
 <div *ngIf="selectedWallet" class="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm animate-fade-in">
   <div class="bg-white dark:bg-slate-900 rounded-2xl shadow-2xl w-full max-w-6xl h-[85vh] flex flex-col overflow-hidden border border-slate-200 dark:border-slate-800">
     <div class="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex justify-between items-center bg-slate-50/50 dark:bg-slate-800/30 shrink-0">
-      <h3 class="text-lg font-bold text-slate-900 dark:text-white">
-        Dossier KYC - {{selectedWallet.type}} : {{selectedWallet.name}}
-      </h3>
+      <div>
+        <h3 class="text-lg font-bold text-slate-900 dark:text-white">
+          Dossier {{selectedWallet.type}} : {{selectedWallet.name}}
+        </h3>
+        <p *ngIf="selectedWallet.type === 'Etudiant'" class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          {{ selectedWallet.universiteNom }} • Mat: <span class="font-mono font-bold">{{ selectedWallet.numEtudiant || 'N/A' }}</span> • Compte: <span class="font-mono font-bold">{{ selectedWallet.numeroCompte }}</span>
+        </p>
+      </div>
       <button (click)="closeDetails()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
         <svg class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" /></svg>
       </button>
     </div>
 
-    <!-- Contenu Split-View -->
-    <div class="flex-1 flex overflow-hidden">
+    <!-- Fiche synthétique Étudiant + Onglets -->
+    <div *ngIf="selectedWallet.type === 'Etudiant'" class="px-6 py-3 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 shrink-0 space-y-3">
+      <div class="grid grid-cols-2 sm:grid-cols-5 gap-3 text-xs">
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">Contact</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200 truncate block">{{ selectedWallet.email || 'N/A' }}</span>
+          <span class="text-[11px] text-slate-500">{{ selectedWallet.phoneNumber || '—' }}</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-sky-50/70 dark:bg-sky-950/30 border border-sky-100 dark:border-sky-900/50">
+          <span class="text-[10px] uppercase font-bold text-sky-600 block">Subvention Versée</span>
+          <span class="font-black text-sm text-sky-700 dark:text-sky-300">{{ selectedWallet.scholarshipAmount | number:'1.0-0' }} F</span>
+          <span class="text-[10px] text-sky-600/80 block">{{ selectedWallet.typeBourse || 'AUCUNE' }}</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-amber-50/70 dark:bg-amber-950/30 border border-amber-100 dark:border-amber-900/50">
+          <span class="text-[10px] uppercase font-bold text-amber-600 block">Dépenses (1% incl.)</span>
+          <span class="font-black text-sm text-amber-700 dark:text-amber-300">{{ selectedWallet.spentAmount | number:'1.0-2' }} F</span>
+          <span class="text-[10px] text-amber-600/80 block">{{ selectedWallet.nombreTransactions || 0 }} transaction(s)</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-indigo-50/70 dark:bg-indigo-950/30 border border-indigo-100 dark:border-indigo-900/50">
+          <span class="text-[10px] uppercase font-bold text-indigo-600 block">Solde Actuel</span>
+          <span class="font-black text-sm text-indigo-700 dark:text-indigo-300">{{ selectedWallet.balance | number:'1.0-2' }} F</span>
+          <span class="text-[10px] text-indigo-600/80 block">Wallet {{ selectedWallet.status }}</span>
+        </div>
+        <div class="p-2.5 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-100 dark:border-slate-700/60">
+          <span class="text-[10px] uppercase font-bold text-slate-400 block">KYC / Inscription</span>
+          <span class="font-bold text-slate-800 dark:text-slate-200 block">{{ selectedWallet.kycStatus || 'EN_ATTENTE' }}</span>
+          <span class="text-[11px] text-slate-500">{{ selectedWallet.statutInscription || '—' }}</span>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <button (click)="modalTab = 'KYC'"
+                [ngClass]="modalTab === 'KYC' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors">
+          Dossier KYC &amp; Pièces ({{ entityDocuments.length }})
+        </button>
+        <button (click)="modalTab = 'DEPENSES'"
+                [ngClass]="modalTab === 'DEPENSES' ? 'bg-blue-600 text-white shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300'"
+                class="px-3.5 py-1.5 rounded-xl text-xs font-bold transition-colors">
+          Dépenses &amp; Intérêts ({{ studentDepenses.length }})
+        </button>
+      </div>
+    </div>
+
+    <!-- Contenu Split-View (KYC) -->
+    <div *ngIf="selectedWallet.type !== 'Etudiant' || modalTab === 'KYC'" class="flex-1 flex overflow-hidden">
       <!-- Panneau de gauche: Liste des documents -->
       <div class="w-1/3 border-r border-slate-100 dark:border-slate-800 overflow-y-auto bg-slate-50/30 dark:bg-slate-900 p-4 custom-scrollbar">
         <div class="flex items-center justify-between mb-4">
@@ -445,6 +506,53 @@
             </ng-template>
           </div>
         </div>
+      </div>
+    </div>
+
+    <!-- Contenu Onglet Dépenses & Intérêts Étudiant -->
+    <div *ngIf="selectedWallet.type === 'Etudiant' && modalTab === 'DEPENSES'" class="flex-1 overflow-y-auto p-6 bg-slate-50/50 dark:bg-slate-900/50 space-y-4">
+      <div *ngIf="isLoadingDepenses" class="text-center py-12 text-slate-500 text-sm font-medium">
+        Chargement des dépenses de l'étudiant...
+      </div>
+
+      <div *ngIf="!isLoadingDepenses && studentDepenses.length === 0" class="text-center py-12 bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 text-slate-500 text-sm font-medium">
+        Aucune dépense validée enregistrée pour cet étudiant.
+      </div>
+
+      <div *ngIf="!isLoadingDepenses && studentDepenses.length > 0" class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 overflow-hidden shadow-sm">
+        <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-700 text-xs">
+          <thead class="bg-slate-100 dark:bg-slate-800/80 text-slate-500 font-bold uppercase">
+            <tr>
+              <th class="px-4 py-3 text-left">Date</th>
+              <th class="px-4 py-3 text-left">Boutique</th>
+              <th class="px-4 py-3 text-right">Achat</th>
+              <th class="px-4 py-3 text-right">Frais (1%)</th>
+              <th class="px-4 py-3 text-right">Intérêt Banque</th>
+              <th class="px-4 py-3 text-right">Part GNS</th>
+              <th class="px-4 py-3 text-right">Total Débité</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-100 dark:divide-slate-700/60">
+            <tr *ngFor="let d of studentDepenses" class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+              <td class="px-4 py-3 whitespace-nowrap text-slate-500">{{ d.date | date:'dd/MM/yyyy HH:mm' }}</td>
+              <td class="px-4 py-3 whitespace-nowrap font-bold text-slate-900 dark:text-white">{{ d.boutiqueNom }}</td>
+              <td class="px-4 py-3 whitespace-nowrap text-right font-semibold text-slate-700 dark:text-slate-300">{{ d.montantAchat | number:'1.0-2' }} F</td>
+              <td class="px-4 py-3 whitespace-nowrap text-right font-semibold text-amber-600">{{ d.fraisService | number:'1.0-2' }} F</td>
+              <td class="px-4 py-3 whitespace-nowrap text-right font-black text-indigo-600 dark:text-indigo-400">+{{ d.commissionBanque | number:'1.0-2' }} F</td>
+              <td class="px-4 py-3 whitespace-nowrap text-right text-slate-500">{{ d.commissionGns | number:'1.0-2' }} F</td>
+              <td class="px-4 py-3 whitespace-nowrap text-right font-black text-slate-900 dark:text-white">{{ (d.montantDebite ?? d.montant) | number:'1.0-2' }} F</td>
+            </tr>
+          </tbody>
+          <tfoot class="bg-slate-50 dark:bg-slate-900/50 font-extrabold border-t border-slate-200 dark:border-slate-700">
+            <tr>
+              <td colspan="3" class="px-4 py-3 text-right uppercase text-[11px] text-slate-500">Totaux Étudiant</td>
+              <td class="px-4 py-3 text-right text-amber-600">{{ studentFeesTotal | number:'1.0-2' }} F</td>
+              <td class="px-4 py-3 text-right text-indigo-600 dark:text-indigo-400">+{{ studentBankInterestTotal | number:'1.0-2' }} F</td>
+              <td class="px-4 py-3 text-right text-slate-400">—</td>
+              <td class="px-4 py-3 text-right text-slate-900 dark:text-white">{{ studentDepensesTotal | number:'1.0-2' }} F</td>
+            </tr>
+          </tfoot>
+        </table>
       </div>
     </div>
   </div>

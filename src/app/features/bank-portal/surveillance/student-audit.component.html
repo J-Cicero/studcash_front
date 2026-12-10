@@ -68,17 +68,33 @@
       <div *ngIf="selectedStudent" class="glass-panel rounded-2xl border border-slate-200/50 dark:border-slate-700/50 overflow-hidden flex flex-col h-[calc(100vh-250px)]">
         
         <div class="p-6 bg-gradient-to-r from-blue-900 via-sky-900 to-blue-900 text-white relative overflow-hidden shrink-0">
-          <h2 class="text-2xl font-bold">{{ selectedStudent.prenom }} {{ selectedStudent.nom }}</h2>
-          <div class="mt-4 p-4 rounded-xl bg-slate-50 dark:bg-slate-800/50 border border-slate-100 dark:border-slate-700/50 flex items-center justify-between">
+          <div class="flex flex-wrap items-start justify-between gap-2">
             <div>
-              <p class="text-xs text-rose-500 dark:text-rose-400 mb-1">Somme Consommée (Total Achats)</p>
-              <p class="text-2xl font-extrabold text-rose-600 dark:text-rose-400">{{ totalDepenses | number }} F</p>
-              <p class="text-[10px] text-slate-500 mt-1">Montant total dépensé par l'étudiant via GNS.</p>
+              <h2 class="text-2xl font-bold">{{ selectedStudent.prenom }} {{ selectedStudent.nom }}</h2>
+              <p class="text-xs text-blue-200 mt-1">
+                {{ selectedStudent.universiteNom || 'Université non renseignée' }} • Mat: {{ selectedStudent.numEtudiant || 'N/A' }} • Compte: {{ selectedStudent.numeroCompte }}
+              </p>
             </div>
-            <div class="hidden md:block opacity-50">
-              <svg class="w-12 h-12 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z" />
-              </svg>
+            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/15 text-white">
+              KYC {{ selectedStudent.kycStatus || 'EN_ATTENTE' }}
+            </span>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
+            <div class="p-3.5 rounded-xl bg-white/10 border border-white/15">
+              <p class="text-[11px] text-blue-200 font-semibold">Subvention / Bourse Versée</p>
+              <p class="text-xl font-extrabold text-white mt-0.5">{{ (selectedStudent.bourseTotale || 0) | number:'1.0-0' }} F</p>
+              <p class="text-[10px] text-blue-200/80">{{ selectedStudent.typeBourse || 'AUCUNE' }}</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white text-slate-900">
+              <p class="text-[11px] text-rose-500 font-bold">Total Débité (1% inclus)</p>
+              <p class="text-xl font-extrabold text-rose-600 mt-0.5">{{ totalDepenses | number:'1.0-2' }} F</p>
+              <p class="text-[10px] text-slate-500">{{ depenses.length }} transaction(s) validée(s)</p>
+            </div>
+            <div class="p-3.5 rounded-xl bg-white/10 border border-white/15">
+              <p class="text-[11px] text-blue-200 font-semibold">Solde Actuel Wallet</p>
+              <p class="text-xl font-extrabold text-emerald-300 mt-0.5">{{ (selectedStudent.resteAPayer || 0) | number:'1.0-2' }} F</p>
+              <p class="text-[10px] text-blue-200/80">Statut {{ selectedStudent.walletStatus || 'INACTIF' }}</p>
             </div>
           </div>
         </div>
@@ -109,12 +125,17 @@
               <div *ngFor="let depense of depenses" class="relative pl-8">
                 <div class="absolute left-3 top-1.5 -translate-x-1/2 w-2 h-2 rounded-full bg-blue-500 ring-2 ring-white dark:ring-slate-900"></div>
                 <div class="bg-slate-50 dark:bg-slate-800/50 rounded-lg p-3 border border-slate-100 dark:border-slate-700/50 hover:bg-white dark:hover:bg-slate-800 transition-colors">
-                  <div class="flex justify-between items-start">
+                  <div class="flex justify-between items-start gap-3">
                     <div>
                       <h4 class="font-semibold text-xs text-slate-900 dark:text-white">{{ depense.boutiqueNom }}</h4>
                       <p class="text-[10px] text-slate-500 mt-0.5">{{ depense.date | date:'dd MMM yyyy à HH:mm' }}</p>
+                      <p class="text-[10px] text-slate-500 mt-1">
+                        Achat : <strong class="text-slate-700 dark:text-slate-300">{{ (depense.montantAchat ?? depense.montant) | number:'1.0-2' }} F</strong>
+                        • Frais 1% : <strong class="text-amber-600">{{ (depense.fraisService || 0) | number:'1.0-2' }} F</strong>
+                        • Intérêt Banque : <strong class="text-indigo-600 dark:text-indigo-400">+{{ (depense.commissionBanque || 0) | number:'1.0-2' }} F</strong>
+                      </p>
                     </div>
-                    <div class="font-bold text-slate-700 dark:text-slate-300 text-[11px]">- {{ depense.montant | number }} F</div>
+                    <div class="font-bold text-slate-900 dark:text-white text-xs whitespace-nowrap">- {{ (depense.montantDebite ?? depense.montant) | number:'1.0-2' }} F</div>
                   </div>
                 </div>
               </div>
