@@ -1,12 +1,7 @@
 import { Component, OnInit, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { AuthService } from '../../../core/services/auth.service';
-import { 
-  BankPortalService, 
-  BanqueInfo,
-  BankFinancialSummary
-} from '../../../core/services/bank-portal.service';
-import { ShortNumberPipe } from '../../../core/pipes/short-number.pipe';
+import { BankPortalService, BanqueInfo, BankFinancialSummary } from '../../../core/services/bank-portal.service';
 import { Chart, registerables } from 'chart.js';
 
 Chart.register(...registerables);
@@ -14,7 +9,7 @@ Chart.register(...registerables);
 @Component({
   selector: 'app-dashboard',
   standalone: true,
-  imports: [CommonModule, ShortNumberPipe],
+  imports: [CommonModule],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
@@ -46,6 +41,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (this.chart) {
       this.chart.destroy();
     }
+  }
+
+  formatAmount(val: number | undefined | null): string {
+    return new Intl.NumberFormat('fr-FR', {
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 2
+    }).format(val || 0);
   }
 
   loadData(): void {

@@ -82,7 +82,11 @@ export class LiquidationQueueComponent implements OnInit {
   }
 
   loadStudentLiquidations(): void {
-    this.http.get<PendingStudentLiquidation[]>(`${environment.apiUrl}/student-liquidations/pending`).subscribe({
+    const userId = this.authService.getCurrentUserId() || '';
+    const url = userId
+      ? `${environment.apiUrl}/student-liquidations/pending?bankOperatorTrackingId=${encodeURIComponent(userId)}`
+      : `${environment.apiUrl}/student-liquidations/pending`;
+    this.http.get<PendingStudentLiquidation[]>(url).subscribe({
       next: (data) => {
         this.studentLiquidations = data || [];
       },

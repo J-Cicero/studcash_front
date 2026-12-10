@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
+import { AuthService } from '../../../core/services/auth.service';
 
 export interface StudentLiquidationItem {
   trackingId: string;
@@ -46,6 +47,7 @@ export class StudentLiquidationsBankComponent implements OnInit {
   constructor(
     private http: HttpClient,
     private confirmService: ConfirmDialogService,
+    private authService: AuthService,
     private route: ActivatedRoute
   ) {}
 
@@ -60,7 +62,11 @@ export class StudentLiquidationsBankComponent implements OnInit {
 
   loadLiquidations(): void {
     this.isLoading = true;
-    this.http.get<StudentLiquidationItem[]>(`${environment.apiUrl}/student-liquidations/all`).subscribe({
+    const operatorId = this.authService.getCurrentUserId();
+    const url = operatorId
+      ? `${environment.apiUrl}/student-liquidations/all?bankOperatorTrackingId=${encodeURIComponent(operatorId)}`
+      : `${environment.apiUrl}/student-liquidations/all`;
+    this.http.get<StudentLiquidationItem[]>(url).subscribe({
       next: (data) => {
         this.liquidations = data || [];
         this.isLoading = false;
