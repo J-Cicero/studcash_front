@@ -6,6 +6,7 @@ import { ActivatedRoute } from '@angular/router';
 import { environment } from '../../../../environments/environment';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 import { AuthService } from '../../../core/services/auth.service';
+import { BankPortalService, BankTransactionItem } from '../../../core/services/bank-portal.service';
 
 export interface StudentLiquidationItem {
   trackingId: string;
@@ -21,6 +22,16 @@ export interface StudentLiquidationItem {
   status: 'EN_ATTENTE' | 'PAYE' | string;
 }
 
+export interface StudentUnliquidatedSummary {
+  studentTrackingId: string;
+  studentName: string;
+  studentMatricule: string;
+  totalAmount: number;
+  totalCommission: number;
+  totalDebited: number;
+  transactionCount: number;
+}
+
 @Component({
   selector: 'app-student-liquidations-bank',
   standalone: true,
@@ -33,6 +44,16 @@ export class StudentLiquidationsBankComponent implements OnInit {
   isLoading = false;
   searchQuery = '';
   activeTab: 'ALL' | 'EN_ATTENTE' | 'PAYE' = 'ALL';
+
+  // Dépenses étudiants non prélevées de la banque
+  unliquidatedStudents: StudentUnliquidatedSummary[] = [];
+  bankTransactions: BankTransactionItem[] = [];
+  isLoadingUnliquidated = false;
+  searchStudentQuery = '';
+  selectedStudentForLiquidation: StudentUnliquidatedSummary | null = null;
+  selectedStudentTransactions: BankTransactionItem[] = [];
+  isCreatingLiquidation = false;
+  creationSuccessMessage = '';
 
   // Details Modal
   selectedLiquidation: StudentLiquidationItem | null = null;
@@ -48,6 +69,7 @@ export class StudentLiquidationsBankComponent implements OnInit {
     private http: HttpClient,
     private confirmService: ConfirmDialogService,
     private authService: AuthService,
+    private bankPortalService: BankPortalService,
     private route: ActivatedRoute
   ) {}
 
@@ -57,7 +79,12 @@ export class StudentLiquidationsBankComponent implements OnInit {
         this.searchQuery = params['search'];
       }
     });
+    this.refreshAll();
+  }
+
+  refreshAll(): void {
     this.loadLiquidations();
+    this.loadUnliquidatedExpenses();
   }
 
   loadLiquidations(): void {
@@ -75,6 +102,102 @@ export class StudentLiquidationsBankComponent implements OnInit {
         console.error('Erreur chargement liquidations étudiants:', err);
         this.liquidations = [];
         this.isLoading = false;
+      }
+    });
+  }
+
+  loadUnliquidatedExpenses(): void {
+    const operatorId = this.authService.getCurrentUserId();
+    if (!operatorId) {
+      this.unliquidatedStudents = [];
+      this.bankTransactions = [];
+      return;
+    }
+
+    this.isLoadingUnliquidated = true;
+    this.bankPortalService.getTransactions(operatorId).subscribe({
+      next: (txs) => {
+        const list = txs || [];
+        this.bankTransactions = list;
+        const grouped = new Map<string, StudentUnliquidatedSummary>();
+
+        list.forEach((t) => {
+          const isValid = t.status === 'VALIDE' || t.status === 'VALIDEE';
+          if (isValid && !t.deductedFromStudentBourse && t.senderTrackingId) {
+            const existing = grouped.get(t.senderTrackingId) || {
+              studentTrackingId: t.senderTrackingId,
+              studentName: t.senderName || 'Étudiant',
+              studentMatricule: t.studentMatricule || '',
+              totalAmount: 0,
+              totalCommission: 0,
+              totalDebited: 0,
+              transactionCount: 0
+            };
+            existing.totalAmount += Number(t.amount || 0);
+            existing.totalCommission += Number(t.totalCommission || 0);
+            existing.totalDebited += Number(t.amountDebited || t.amount || 0);
+            existing.transactionCount += 1;
+            grouped.set(t.senderTrackingId, existing);
+          }
+        });
+
+        this.unliquidatedStudents = Array.from(grouped.values());
+        this.isLoadingUnliquidated = false;
+      },
+      error: (err) => {
+        console.error('Erreur chargement dépenses non prélevées:', err);
+        this.unliquidatedStudents = [];
+        this.bankTransactions = [];
+        this.isLoadingUnliquidated = false;
+      }
+    });
+  }
+
+  get filteredUnliquidatedStudents(): StudentUnliquidatedSummary[] {
+    if (!this.searchStudentQuery || !this.searchStudentQuery.trim()) {
+      return this.unliquidatedStudents;
+    }
+    const q = this.searchStudentQuery.trim().toLowerCase();
+    return this.unliquidatedStudents.filter(s =>
+      (s.studentName && s.studentName.toLowerCase().includes(q)) ||
+      (s.studentMatricule && s.studentMatricule.toLowerCase().includes(q))
+    );
+  }
+
+  openCreateLiquidationModal(student: StudentUnliquidatedSummary): void {
+    this.selectedStudentForLiquidation = student;
+    this.creationSuccessMessage = '';
+    this.selectedStudentTransactions = this.bankTransactions.filter(t =>
+      t.senderTrackingId === student.studentTrackingId &&
+      (t.status === 'VALIDE' || t.status === 'VALIDEE') &&
+      !t.deductedFromStudentBourse
+    );
+  }
+
+  closeCreateLiquidationModal(): void {
+    this.selectedStudentForLiquidation = null;
+    this.selectedStudentTransactions = [];
+    this.creationSuccessMessage = '';
+  }
+
+  createStudentLiquidation(): void {
+    if (!this.selectedStudentForLiquidation || this.isCreatingLiquidation) return;
+
+    this.isCreatingLiquidation = true;
+    const body = {
+      studentTrackingId: this.selectedStudentForLiquidation.studentTrackingId
+    };
+
+    this.http.post<StudentLiquidationItem>(`${environment.apiUrl}/student-liquidations`, body).subscribe({
+      next: () => {
+        this.isCreatingLiquidation = false;
+        this.creationSuccessMessage = 'Ordre de prélèvement généré avec succès (statut EN_ATTENTE).';
+        this.refreshAll();
+        setTimeout(() => this.closeCreateLiquidationModal(), 1400);
+      },
+      error: (err) => {
+        this.isCreatingLiquidation = false;
+        this.confirmService.alert(err?.error?.message || 'Erreur lors de la génération du prélèvement étudiant.', 'Erreur', 'danger');
       }
     });
   }

@@ -100,8 +100,8 @@ export class VersementService {
     return this.http.get<any>(`${this.apiUrl}/statut/${statut}`);
   }
 
-  findByTypeVersement(typeVersement: any): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/type/${typeVersement}`);
+  findByTypeVersement(typeVersement: any, page = 0, size = 10): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/type/${typeVersement}?page=${page}&size=${size}`);
   }
 
   findByWalletTrackingId(walletTrackingId: any): Observable<any> {

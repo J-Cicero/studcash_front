@@ -107,6 +107,7 @@ export interface StudentDepense {
 
 export interface BankTransactionItem {
   trackingId: string;
+  senderTrackingId?: string;
   senderName: string;
   studentMatricule?: string;
   receiverName: string;
@@ -116,6 +117,7 @@ export interface BankTransactionItem {
   totalCommission: number;
   gnsCommission: number;
   bankCommission: number;
+  deductedFromStudentBourse?: boolean;
   status: string;
   createdAt: string;
 }

@@ -101,7 +101,7 @@ export class ParametresGnsComponent implements OnInit {
   }
 
   get tauxCommissionPct(): number {
-    const raw = this.getParamNumber('TAUX_COMMISSION_PAIEMENT', 0.02);
+    const raw = this.getParamNumber('TAUX_COMMISSION_PAIEMENT', 0.01);
     return raw <= 1 ? +(raw * 100).toFixed(2) : raw;
   }
 
@@ -116,12 +116,12 @@ export class ParametresGnsComponent implements OnInit {
 
   getParamLabel(name: string): string {
     const labels: Record<string, string> = {
-      'MONTANT_BOURSE_BASE': 'Montant de base prévisionnel de la bourse étudiante',
-      'MONTANT_BOURSE_MAJORATION': 'Majoration / Bonus prévisionnel sur bourse',
+      'MONTANT_BOURSE_BASE': 'Montant de base d\'une tranche de bourse étudiante',
+      'MONTANT_BOURSE_MAJORATION': 'Plafond maximal du wallet étudiant (Majoration bourse)',
       'TAUX_COMMISSION_PAIEMENT': 'Pourcentage de commission sur chaque paiement',
       'PART_COMMISSION_GNS': 'Part de commission revenant à GNS',
       'FRAIS_CREATION_CARTE': 'Coût d\'émission d\'une carte StudCash',
-      'MAJORATION_MONTANT_BOUTIQUE': 'Plafond journalier d\'achat autorisé en boutique'
+      'MAJORATION_MONTANT_BOUTIQUE': 'Plafond maximal du wallet boutique'
     };
     return labels[name] || name;
   }

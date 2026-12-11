@@ -4,12 +4,12 @@
     <div>
       <h1 class="text-3xl font-extrabold text-slate-900 dark:text-white tracking-tight">Liquidations & Prélèvements Étudiants</h1>
       <p class="text-sm text-slate-500 dark:text-slate-400 mt-1 font-medium">
-        Gestion et validation des prélèvements boursiers créés par l'Admin GNS. Transferts vers le compte central GNS.
+        Génération et validation des ordres de prélèvement sur bourse pour les étudiants de votre banque.
       </p>
     </div>
 
     <!-- Quick Refresh Button -->
-    <button (click)="loadLiquidations()" 
+    <button (click)="refreshAll()" 
             class="inline-flex items-center px-4 py-2 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 rounded-xl text-xs font-bold shadow-sm hover:bg-slate-50 dark:hover:bg-slate-700 transition-colors">
       <svg class="w-4 h-4 mr-2 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
@@ -42,6 +42,72 @@
       <div class="text-[11px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400 mb-1">Montant Cumulé Prélevé</div>
       <div class="text-2xl font-black text-slate-900 dark:text-white">{{ formatNumber(totalAmount) }} <span class="text-xs font-bold text-slate-400">FCFA</span></div>
       <div class="text-[11px] text-slate-400 mt-1">Transferts vers compte central</div>
+    </div>
+  </div>
+
+  <!-- Dépenses Étudiants de la Banque À Prélever -->
+  <div class="glass-panel rounded-2xl overflow-hidden border border-slate-200/80 dark:border-slate-800/80 bg-white/80 dark:bg-slate-900/70 shadow-sm">
+    <div class="px-6 py-4 border-b border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div>
+        <h3 class="text-base font-bold text-slate-900 dark:text-white">Dépenses Étudiants à Prélever sur Bourse</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Sélectionnez un étudiant domicilié dans votre banque pour générer son ordre de prélèvement bancaire.</p>
+      </div>
+      <div class="relative w-full sm:w-72">
+        <svg class="w-4 h-4 absolute left-3.5 top-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+        </svg>
+        <input type="text" [(ngModel)]="searchStudentQuery" placeholder="Rechercher un étudiant..."
+               class="w-full pl-10 pr-4 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs font-medium text-slate-900 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+      </div>
+    </div>
+
+    <div *ngIf="isLoadingUnliquidated" class="p-8 text-center text-xs text-slate-500 dark:text-slate-400">
+      Chargement des dépenses non prélevées...
+    </div>
+
+    <div *ngIf="!isLoadingUnliquidated && filteredUnliquidatedStudents.length === 0" class="p-6 text-center text-xs text-slate-500 dark:text-slate-400 font-medium">
+      Aucune dépense étudiant en attente de prélèvement dans votre banque.
+    </div>
+
+    <div class="overflow-x-auto" *ngIf="!isLoadingUnliquidated && filteredUnliquidatedStudents.length > 0">
+      <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800">
+        <thead class="bg-slate-50 dark:bg-slate-800/50">
+          <tr>
+            <th class="px-6 py-3 text-left text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Étudiant</th>
+            <th class="px-6 py-3 text-left text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Achats non prélevés</th>
+            <th class="px-6 py-3 text-right text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Achats Bruts</th>
+            <th class="px-6 py-3 text-right text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Frais 1%</th>
+            <th class="px-6 py-3 text-right text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Total à Prélever</th>
+            <th class="px-6 py-3 text-right text-[11px] font-bold text-slate-500 dark:text-slate-400 uppercase tracking-wider">Action</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800/60">
+          <tr *ngFor="let s of filteredUnliquidatedStudents" class="hover:bg-blue-50/30 dark:hover:bg-slate-800/30 transition-colors">
+            <td class="px-6 py-3.5 whitespace-nowrap">
+              <div class="text-sm font-bold text-slate-900 dark:text-white">{{ s.studentName }}</div>
+              <div *ngIf="s.studentMatricule" class="text-[11px] font-mono text-slate-400">N° {{ s.studentMatricule }}</div>
+            </td>
+            <td class="px-6 py-3.5 whitespace-nowrap text-xs font-semibold text-slate-600 dark:text-slate-300">
+              {{ s.transactionCount }} achat(s)
+            </td>
+            <td class="px-6 py-3.5 whitespace-nowrap text-right text-xs font-semibold text-slate-700 dark:text-slate-300">
+              {{ formatNumber(s.totalAmount) }} FCFA
+            </td>
+            <td class="px-6 py-3.5 whitespace-nowrap text-right text-xs font-semibold text-amber-600 dark:text-amber-400">
+              +{{ formatNumber(s.totalCommission) }} FCFA
+            </td>
+            <td class="px-6 py-3.5 whitespace-nowrap text-right text-sm font-black text-slate-900 dark:text-white">
+              {{ formatNumber(s.totalDebited) }} FCFA
+            </td>
+            <td class="px-6 py-3.5 whitespace-nowrap text-right">
+              <button (click)="openCreateLiquidationModal(s)"
+                      class="px-3.5 py-2 bg-slate-900 hover:bg-slate-800 dark:bg-blue-600 dark:hover:bg-blue-500 text-white font-bold text-xs rounded-xl transition-all shadow-sm">
+                Générer Prélèvement
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
     </div>
   </div>
 
@@ -284,5 +350,63 @@
       </button>
     </div>
 
+  </div>
+</div>
+
+<!-- Modal Génération d'Ordre de Prélèvement Étudiant -->
+<div *ngIf="selectedStudentForLiquidation" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-fade-in">
+  <div class="bg-white dark:bg-slate-900 rounded-3xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-800 space-y-5">
+    <div class="flex justify-between items-center border-b border-slate-200 dark:border-slate-800 pb-4">
+      <div>
+        <h3 class="text-lg font-extrabold text-slate-900 dark:text-white">Générer Prélèvement — {{ selectedStudentForLiquidation.studentName }}</h3>
+        <p class="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+          Total à prélever (achats + frais 1%) :
+          <strong class="text-slate-900 dark:text-white">{{ formatNumber(selectedStudentForLiquidation.totalDebited) }} FCFA</strong>
+        </p>
+      </div>
+      <button (click)="closeCreateLiquidationModal()" class="p-2 text-slate-400 hover:text-slate-600 dark:hover:text-white rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div *ngIf="creationSuccessMessage" class="p-3.5 bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800 text-emerald-700 dark:text-emerald-300 text-xs font-bold rounded-xl">
+      {{ creationSuccessMessage }}
+    </div>
+
+    <div class="max-h-64 overflow-y-auto custom-scrollbar border border-slate-200 dark:border-slate-800 rounded-2xl">
+      <table class="min-w-full divide-y divide-slate-200 dark:divide-slate-800 text-xs">
+        <thead class="bg-slate-50 dark:bg-slate-800">
+          <tr>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-500 uppercase">Réf</th>
+            <th class="px-4 py-2.5 text-left font-bold text-slate-500 uppercase">Boutique</th>
+            <th class="px-4 py-2.5 text-right font-bold text-slate-500 uppercase">Achat</th>
+            <th class="px-4 py-2.5 text-right font-bold text-slate-500 uppercase">Frais 1%</th>
+            <th class="px-4 py-2.5 text-right font-bold text-slate-500 uppercase">Intérêt Banque</th>
+            <th class="px-4 py-2.5 text-right font-bold text-slate-500 uppercase">Débité</th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+          <tr *ngFor="let t of selectedStudentTransactions">
+            <td class="px-4 py-2.5 font-mono text-blue-600 dark:text-blue-400 font-bold">{{ getShortId(t.trackingId) }}</td>
+            <td class="px-4 py-2.5 text-slate-900 dark:text-white font-medium">{{ t.receiverName || 'Boutique' }}</td>
+            <td class="px-4 py-2.5 text-right text-slate-700 dark:text-slate-300">{{ formatNumber(t.amount || 0) }} F</td>
+            <td class="px-4 py-2.5 text-right text-amber-600">{{ formatNumber(t.totalCommission || 0) }} F</td>
+            <td class="px-4 py-2.5 text-right text-indigo-600 dark:text-indigo-400 font-semibold">+{{ formatNumber(t.bankCommission || 0) }} F</td>
+            <td class="px-4 py-2.5 text-right font-black text-slate-900 dark:text-white">{{ formatNumber(t.amountDebited || t.amount || 0) }} FCFA</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="flex justify-end space-x-3 pt-2">
+      <button (click)="closeCreateLiquidationModal()" class="px-4 py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 font-bold text-xs rounded-xl">
+        Fermer
+      </button>
+      <button (click)="createStudentLiquidation()" [disabled]="isCreatingLiquidation"
+              class="px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs rounded-xl shadow-md disabled:opacity-50">
+        <span *ngIf="!isCreatingLiquidation">Créer l'ordre de prélèvement ({{ formatNumber(selectedStudentForLiquidation.totalDebited) }} FCFA)</span>
+        <span *ngIf="isCreatingLiquidation">Création...</span>
+      </button>
+    </div>
   </div>
 </div>

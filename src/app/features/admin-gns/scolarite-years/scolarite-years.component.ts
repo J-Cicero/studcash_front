@@ -2,8 +2,11 @@ import { Component, OnInit, HostListener } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
+import { forkJoin, of } from 'rxjs';
+import { catchError } from 'rxjs/operators';
 import { ScolariteYearService } from '../../../core/services/scolarite-year.service';
 import { InscriptionAnnuelleService } from '../../../core/services/inscription-annuelle.service';
+import { VersementService } from '../../../core/services/versement.service';
 import { ConfirmDialogService } from '../../../core/services/confirm-dialog.service';
 
 @Component({
@@ -16,6 +19,7 @@ import { ConfirmDialogService } from '../../../core/services/confirm-dialog.serv
 export class ScolariteYearsComponent implements OnInit {
   scolariteYears: any[] = [];
   allInscriptions: any[] = [];
+  allDisbursements: any[] = [];
   isLoading = false;
   isCreating = false;
   showForm = false;
@@ -30,6 +34,7 @@ export class ScolariteYearsComponent implements OnInit {
     private fb: FormBuilder,
     private scolariteYearService: ScolariteYearService,
     private inscriptionService: InscriptionAnnuelleService,
+    private versementService: VersementService,
     private confirmService: ConfirmDialogService,
     private router: Router
   ) {
@@ -63,9 +68,16 @@ export class ScolariteYearsComponent implements OnInit {
     this.scolariteYearService.getAll().subscribe({
       next: (res) => {
         const years = res.content || res || [];
-        this.inscriptionService.findAll(0, 1000).subscribe({
-          next: (insRes) => {
-            this.allInscriptions = insRes.content || insRes || [];
+        forkJoin({
+          inscriptionsRes: this.inscriptionService.findAll(0, 1000).pipe(catchError(() => of({ content: [] }))),
+          versementsRes: this.versementService.findByTypeVersement('BOURSE_INITIALE', 0, 1000).pipe(catchError(() => of({ content: [] })))
+        }).subscribe({
+          next: ({ inscriptionsRes, versementsRes }) => {
+            this.allInscriptions = inscriptionsRes?.content || inscriptionsRes || [];
+            const rawVersements = versementsRes?.content || versementsRes || [];
+            this.allDisbursements = (Array.isArray(rawVersements) ? rawVersements : []).filter(
+              (v: any) => v && v.status === 'VALIDEE'
+            );
             this.scolariteYears = years.map((y: any) => this.enrichYearWithStats(y));
             this.isLoading = false;
           },
@@ -103,6 +115,27 @@ export class ScolariteYearsComponent implements OnInit {
     const scholarshipCount = matching.filter((i: any) => i.isEligibleForScholarship === true || i.status === 'ACTIVE' || (i.allocatedBudget && i.allocatedBudget > 0)).length;
     const totalBudget = matching.reduce((acc: number, i: any) => acc + (Number(i.allocatedBudget) || (i.status === 'ACTIVE' ? 36000 : 0)), 0);
 
+    const matchingWalletIds = new Set(
+      matching.map((i: any) => i.walletTrackingId).filter((id: any) => !!id)
+    );
+    const yearStart = year.startDate ? new Date(year.startDate).getTime() : 0;
+    const yearEnd = year.endDate ? new Date(year.endDate).getTime() + 86400000 : 0;
+
+    const yearDisbursements = (this.allDisbursements || []).filter((v: any) => {
+      if (v.walletTrackingId && matchingWalletIds.has(v.walletTrackingId)) {
+        return true;
+      }
+      if (v.paymentDate && yearStart && yearEnd) {
+        const dt = new Date(v.paymentDate).getTime();
+        if (dt >= yearStart && dt <= yearEnd) {
+          return true;
+        }
+      }
+      return matchingWalletIds.size === 0 && year.isOpen === true;
+    });
+    const disbursedCount = yearDisbursements.length;
+    const totalDisbursed = yearDisbursements.reduce((acc: number, v: any) => acc + (Number(v.amount) || 0), 0);
+
     let durationDays = 0;
     let progressPercent = 0;
     if (year.startDate && year.endDate) {
@@ -124,6 +157,8 @@ export class ScolariteYearsComponent implements OnInit {
       pendingCount,
       scholarshipCount,
       totalBudget,
+      totalDisbursed,
+      disbursedCount,
       durationDays,
       progressPercent
     };
@@ -143,6 +178,14 @@ export class ScolariteYearsComponent implements OnInit {
 
   get totalBudgetGlobal(): number {
     return (this.allInscriptions || []).reduce((acc: number, i: any) => acc + (Number(i.allocatedBudget) || (i.status === 'ACTIVE' ? 36000 : 0)), 0);
+  }
+
+  get totalDisbursedGlobal(): number {
+    return (this.allDisbursements || []).reduce((acc: number, v: any) => acc + (Number(v.amount) || 0), 0);
+  }
+
+  get disbursedCountGlobal(): number {
+    return (this.allDisbursements || []).length;
   }
 
   formatNumber(val: number): string {

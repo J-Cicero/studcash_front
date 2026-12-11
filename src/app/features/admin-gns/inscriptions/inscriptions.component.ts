@@ -91,7 +91,7 @@ export class InscriptionsComponent implements OnInit {
   }
 
   ngOnInit(): void {
-    this.canValidate = this.authService.hasRole('ADMIN_BANQUE') || this.authService.hasRole('ADMIN_GNS');
+    this.canValidate = this.authService.hasRole('ADMIN_BANQUE');
     this.route.queryParams.subscribe(params => {
       if (params['search']) {
         this.searchQuery = params['search'];

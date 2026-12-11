@@ -332,6 +332,9 @@
                   Rejeter
                 </button>
               </ng-container>
+              <span *ngIf="!canValidate" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 dark:bg-slate-700 text-slate-500 dark:text-slate-300">
+                Validation réservée à la banque
+              </span>
 
               <a [href]="getPdfPreviewUrl(selectedDocumentForPreview.fileUrl)" target="_blank" class="text-xs font-bold text-indigo-600 hover:text-indigo-800 dark:text-indigo-400 flex items-center bg-indigo-50 dark:bg-indigo-900/30 px-3 py-1.5 rounded-lg transition-colors">
                 <svg class="w-4 h-4 mr-1.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
@@ -373,6 +376,10 @@
         <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
         Synchro Univ
       </button>
+
+      <div *ngIf="!canValidate" class="flex items-center text-xs font-semibold text-slate-500 dark:text-slate-400">
+        Validation KYC réservée à la banque partenaire (consultation uniquement)
+      </div>
 
       <div *ngIf="canValidate" class="flex space-x-3">
         <button (click)="updateStatus('REJETEE')" class="px-4 py-2 border border-red-200 dark:border-red-900/50 bg-white dark:bg-slate-800 text-red-600 dark:text-red-400 font-bold rounded-lg hover:bg-red-50 dark:hover:bg-red-900/20 transition-colors">Rejeter</button>
